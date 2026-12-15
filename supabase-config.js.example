@@ -1,0 +1,4 @@
+// Salin file ini menjadi supabase-config.js lalu isi dari Supabase Project Settings > API.
+// HANYA gunakan Project URL dan publishable/anon key. JANGAN pernah masukkan service_role key.
+window.SUPABASE_URL = "https://PROJECT-REF.supabase.co";
+window.SUPABASE_ANON_KEY = "YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY";

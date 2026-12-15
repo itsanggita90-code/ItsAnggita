@@ -1,31 +1,47 @@
-# ANGGI EXCLUSIVE PRIVAT DAN LIVE
+# ANGGI EXCLUSIVE — versi statis + Supabase
 
-Website starter dengan halaman publik, pendaftaran anggota, login, persetujuan admin, dan galeri media yang dilayani melalui endpoint terproteksi.
+Paket ini memakai HTML/CSS/JavaScript untuk antarmuka, Supabase Auth + Postgres + Storage untuk akun dan media privat. GitHub menyimpan kode sumber. Jangan unggah media privat atau file rahasia ke repository.
 
-## Jalankan di komputer
-1. Install Node.js 18 atau lebih baru.
-2. Buka terminal di folder proyek.
-3. Jalankan `npm install`.
-4. Salin `.env.example` menjadi `.env`, lalu ubah `SESSION_SECRET` dan `ADMIN_PASSWORD` menjadi nilai rahasia yang kuat. Jangan publikasikan file `.env`.
-5. Jalankan `npm start`, lalu buka `http://localhost:3000`.
+## 1. Hubungkan Supabase
+1. Buat project di https://supabase.com/
+2. Buka SQL Editor, jalankan seluruh isi `supabase-schema.sql`.
+3. Buka Storage, buat bucket `private-media` dan pastikan **Public bucket OFF**.
+4. Buka Project Settings > API. Salin Project URL dan publishable key (atau anon key lama).
+5. Salin `supabase-config.js.example` menjadi `supabase-config.js`, lalu isi URL dan key tersebut.
+6. `supabase-config.js` berisi publishable key yang memang digunakan browser. JANGAN PERNAH memasukkan `service_role` atau secret key ke file ini.
 
-Admin default hanya untuk pengembangan: username `admin`, password `ChangeThisAdminPassword123!`. WAJIB ganti sebelum deployment.
+## 2. Atur URL autentikasi
+Di Supabase > Authentication > URL Configuration:
+- Site URL: URL website yang akan diterbitkan.
+- Redirect URLs: tambahkan URL website itu, termasuk path bila perlu.
+Di Authentication > Providers, pastikan Email aktif. Supabase dapat meminta anggota memverifikasi email melalui Gmail.
 
-## Cara kerja
-- Pengunjung bisa melihat halaman depan dan teaser foto.
-- Pendaftar wajib memakai Gmail, username, dan password minimal 10 karakter.
-- Akun baru berstatus `pending`; hanya admin yang bisa mengubahnya menjadi `approved`.
-- Admin login melalui form yang sama. Akun admin diarahkan ke `/admin.html`.
-- Anggota yang disetujui diarahkan ke `/member.html`.
-- Media asli disimpan di `private-media` dan tidak diekspos sebagai folder statis. File diakses melalui endpoint yang memeriksa sesi anggota.
+## 3. Buat akun admin pertama
+1. Buka website setelah terbit, daftar menggunakan Gmail milik admin.
+2. Verifikasi email jika diminta.
+3. Di Supabase > SQL Editor, jalankan (ganti email):
+   update public.profiles p set role='admin', status='approved'
+   from auth.users u where p.id=u.id and u.email='EMAIL_ADMIN_KAMU';
+4. Login ulang di website. Dashboard admin akan menampilkan pendaftar pending.
 
-## Penting sebelum online
-Ini adalah starter yang bisa dijalankan sendiri, bukan layanan hosting siap pakai. Untuk produksi, gunakan HTTPS, `SESSION_SECRET` acak yang panjang, password admin kuat, session store persisten (bukan MemoryStore bawaan Express), backup database, pembatasan ukuran upload bila kelak menambah fitur upload, dan kebijakan privasi. Jangan mengandalkan proteksi front-end saja. Endpoint media memeriksa sesi login, tetapi file yang pernah diunduh atau direkam layar tetap dapat disalin oleh anggota.
+## 4. Menambahkan media privat
+1. Login sebagai admin di website (atau Supabase Dashboard).
+2. Upload foto/video ke bucket `private-media` yang privat.
+3. Di Table Editor > `media_items`, tambah satu baris:
+   - title: judul konten
+   - object_path: path persis file dalam bucket (contoh `galeri/foto-01.jpg`)
+   - media_type: `image` atau `video`
+4. Anggota yang statusnya `approved` dapat melihat media melalui signed URL singkat. Anggota pending/rejected tidak mendapat akses.
 
-Teaser di halaman depan memang publik. Jika ingin semua foto/video hanya terlihat setelah disetujui, hapus bagian `preview-grid` pada `index.html` atau ganti gambar teaser dengan artwork non-pribadi.
+## 5. Publikasikan kode
+GitHub Pages adalah hosting statis dan situsnya dapat diakses publik; keamanan konten harus berasal dari Supabase Auth + RLS + bucket privat, bukan dari menyembunyikan HTML. Untuk website keanggotaan yang menangani password, lebih baik deploy frontend dari repository GitHub ke Cloudflare Pages (atau hosting statis lain) dan gunakan Supabase untuk auth/data/media. GitHub Pages tidak menjalankan backend.
+- Upload isi folder ini ke repository GitHub, bukan folder zip-nya.
+- Jangan upload `private-media`, file `.env`, password, atau `service_role` key.
+- Jika memilih GitHub Pages, atur Pages pada Settings > Pages > Deploy from a branch > `main` > `/ (root)`; namun perhatikan batasan penggunaan GitHub Pages untuk transaksi sensitif.
 
-## Struktur
-- `server.js`: backend Express, database SQLite, autentikasi dan persetujuan.
-- `public/`: HTML, CSS, JavaScript dan teaser halaman depan.
-- `private-media/`: foto/video anggota, tidak disajikan sebagai folder publik.
-- `data/`: database dibuat otomatis saat server berjalan.
+## Catatan keamanan dan batasan
+- RLS di SQL ini memblokir daftar media dan file Storage untuk anggota yang belum approved.
+- Jangan pernah memakai Supabase service_role key di browser.
+- Preview di halaman awal adalah file publik. Ganti dengan gambar teaser yang memang kamu izinkan untuk dilihat semua orang.
+- Pengguna yang sudah disetujui tetap dapat merekam layar atau menyimpan file yang bisa mereka lihat.
+- Jangan gunakan ini untuk menyimpan atau membagikan materi tanpa izin pemilik/semua orang yang tampil di dalamnya.

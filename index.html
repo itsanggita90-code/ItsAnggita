@@ -1,8 +1,82 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Anggi Exclusive Private Membership"><title>ANGGI EXCLUSIVE PRIVAT DAN LIVE</title><link rel="stylesheet" href="style.css"></head>
-<body><header class="topbar"><a class="brand" href="/">ANGGI <span>EXCLUSIVE</span></a><nav><a href="#preview">Preview</a><a href="#akses">Keanggotaan</a><button class="btn btn-small" data-open="login">Login</button></nav></header>
-<main><section class="hero"><div class="hero-copy"><p class="eyebrow">PRIVATE MEMBERSHIP · MEMBER ONLY</p><h1>ANGGI EXCLUSIVE<br><span>PRIVAT DAN LIVE</span></h1><p class="lead">Ruang privat untuk koleksi foto, video, dan rangkuman live khusus anggota yang telah disetujui.</p><div class="actions"><button class="btn" data-open="register">Daftar sekarang</button><button class="btn btn-ghost" data-open="login">Login member</button></div><p class="fine">Akses konten privat hanya untuk anggota yang telah disetujui admin.</p></div><div class="hero-art"><img src="preview-1.webp" alt="Preview Anggi"><div class="art-tag">EXCLUSIVE ACCESS</div></div></section>
-<section id="preview" class="section"><div class="section-head"><div><p class="eyebrow">FIRST LOOK</p><h2>Preview eksklusif</h2></div><span class="lock-label">🔒 Konten lengkap khusus member</span></div><div class="preview-grid"><figure><img src="preview-2.webp" alt="Preview foto 1"><figcaption>Photo collection <span>🔒</span></figcaption></figure><figure><img src="preview-3.webp" alt="Preview foto 2"><figcaption>Private moments <span>🔒</span></figcaption></figure><figure><img src="preview-4.webp" alt="Preview foto 3"><figcaption>Member gallery <span>🔒</span></figcaption></figure></div></section>
-<section id="akses" class="access section"><p class="eyebrow">HOW IT WORKS</p><h2>Mulai keanggotaanmu</h2><div class="steps"><article><b>01</b><h3>Daftar akun</h3><p>Buat username, password, dan gunakan Gmail aktif.</p></article><article><b>02</b><h3>Tunggu persetujuan</h3><p>Admin akan memeriksa dan menyetujui pendaftaranmu.</p></article><article><b>03</b><h3>Akses member</h3><p>Setelah disetujui, login untuk membuka galeri privat.</p></article></div></section></main>
-<footer>© <span id="year"></span> ANGGI EXCLUSIVE · PRIVATE MEMBERSHIP</footer>
-<div class="modal" id="authModal" aria-hidden="true"><div class="modal-card"><button class="close" id="closeModal" aria-label="Tutup">×</button><p class="eyebrow">MEMBER AREA</p><h2 id="modalTitle">Login</h2><div class="tabs"><button class="tab active" data-tab="login">Login</button><button class="tab" data-tab="register">Daftar akun</button></div><form id="authForm"><label>Username<input name="username" minlength="3" maxlength="24" required autocomplete="username"></label><label class="register-only hidden">Gmail<input name="email" type="email" placeholder="nama@gmail.com" autocomplete="email"></label><label>Password<input name="password" type="password" minlength="10" required autocomplete="current-password"></label><button class="btn full" id="submitAuth">Login</button></form><p id="authMessage" class="message" role="status"></p><p class="fine">Pendaftaran membutuhkan persetujuan admin. Jangan gunakan password yang sama dengan akun penting lainnya.</p></div></div><script src="app.js"></script></body></html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10091b">
+  <title>ANGGI EXCLUSIVE — PRIVAT DAN LIVE</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <div class="glow glow-a"></div><div class="glow glow-b"></div>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">A</span><span>ANGGI <b>EXCLUSIVE</b><small>PRIVAT DAN LIVE</small></span></a>
+    <button id="open-login" class="btn btn-outline">Masuk</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">PRIVATE MEMBERSHIP</p>
+        <h1>Ruang eksklusif.<br><em>Akses terbatas.</em></h1>
+        <p class="lead">Galeri foto, video, dan rangkuman live dalam satu ruang privat untuk anggota yang telah disetujui.</p>
+        <div class="hero-actions">
+          <button id="open-register" class="btn btn-primary">Daftar Anggota</button>
+          <button id="hero-login" class="btn btn-outline">Login Anggota</button>
+        </div>
+        <p class="fine">Pendaftaran memerlukan persetujuan admin sebelum konten privat dapat dibuka.</p>
+      </div>
+      <div class="hero-art">
+        <div class="art-frame"><img src="assets/preview-1.webp" alt="Preview galeri Anggi Exclusive"></div>
+        <div class="art-chip"><span class="live-dot"></span> MEMBER AREA</div>
+      </div>
+    </section>
+
+    <section class="preview-section">
+      <div class="section-heading"><div><p class="eyebrow">FIRST LOOK</p><h2>Preview eksklusif</h2></div><span class="muted">Cuplikan halaman depan</span></div>
+      <div class="preview-grid">
+        <img src="assets/preview-2.webp" alt="Preview 2">
+        <img src="assets/preview-3.webp" alt="Preview 3">
+        <img src="assets/preview-4.webp" alt="Preview 4">
+      </div>
+      <p class="fine">Gambar preview di halaman ini bersifat publik. Jangan gunakan foto pribadi yang tidak ingin dilihat pengunjung umum.</p>
+    </section>
+
+    <section id="account-area" class="account-card hidden">
+      <div class="section-heading"><div><p class="eyebrow">MEMBER ACCESS</p><h2 id="account-title">Akun anggota</h2></div><button id="close-account" class="icon-btn" aria-label="Tutup">×</button></div>
+      <div id="auth-panel">
+        <div class="tabs"><button id="tab-login" class="tab active">Login</button><button id="tab-register" class="tab">Daftar</button></div>
+        <form id="login-form" class="form">
+          <label>Email / Gmail<input id="login-email" type="email" autocomplete="email" required placeholder="nama@gmail.com"></label>
+          <label>Password<input id="login-password" type="password" autocomplete="current-password" required placeholder="Password"></label>
+          <button class="btn btn-primary full" type="submit">Masuk</button>
+        </form>
+        <form id="register-form" class="form hidden">
+          <label>Username<input id="register-username" maxlength="24" required placeholder="Nama pengguna"></label>
+          <label>Gmail<input id="register-email" type="email" autocomplete="email" required placeholder="nama@gmail.com"></label>
+          <label>Password<input id="register-password" type="password" minlength="10" autocomplete="new-password" required placeholder="Minimal 10 karakter"></label>
+          <button class="btn btn-primary full" type="submit">Kirim pendaftaran</button>
+          <p class="fine">Setelah mendaftar, verifikasi email bila diminta. Akun akan berstatus menunggu persetujuan admin.</p>
+        </form>
+      </div>
+      <div id="member-panel" class="hidden">
+        <p id="member-status" class="status"></p>
+        <div id="admin-tools" class="hidden">
+          <h3>Persetujuan anggota</h3><div id="pending-list"></div>
+          <h3>Petunjuk konten</h3><p class="muted">Unggah media ke bucket privat Supabase dan daftarkan nama file serta judulnya di tabel media_items.</p>
+        </div>
+        <div id="gallery-panel" class="hidden">
+          <div class="section-heading"><div><p class="eyebrow">PRIVATE COLLECTION</p><h2>Galeri anggota</h2></div></div>
+          <div id="gallery" class="gallery"></div>
+        </div>
+        <button id="logout" class="btn btn-outline">Keluar</button>
+      </div>
+      <p id="notice" class="notice" role="status"></p>
+    </section>
+  </main>
+  <footer><span>ANGGI EXCLUSIVE</span><span>Privat • Terbatas • Dengan persetujuan admin</span></footer>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
